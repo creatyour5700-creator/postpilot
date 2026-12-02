@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PostPilot — Social automation & AI reels</title>
+<link rel="stylesheet" href="/style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>" />
+</head>
+<body>
+
+<div id="loader" class="loader">Loading…</div>
+
+<!-- Auth -->
+<section id="authScreen" class="auth" hidden>
+  <div class="auth-card">
+    <div class="brand"><span class="logo">🚀</span> PostPilot</div>
+    <p class="muted" id="authSub">Sign in to your dashboard</p>
+    <form id="authForm">
+      <label>Email
+        <input id="authEmail" type="email" autocomplete="username" required placeholder="you@example.com" />
+      </label>
+      <label>Password
+        <input id="authPass" type="password" autocomplete="current-password" required placeholder="••••••••" />
+      </label>
+      <label id="authPass2Wrap" hidden>Repeat password
+        <input id="authPass2" type="password" autocomplete="new-password" />
+      </label>
+      <button class="btn primary" id="authBtn" type="submit">Sign in</button>
+      <p class="error" id="authError"></p>
+    </form>
+  </div>
+</section>
+
+<!-- App -->
+<div id="app" class="app" hidden>
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">🚀</span> PostPilot</div>
+    <nav>
+      <button class="navlink active" data-view="dashboard"><span>📊</span> Dashboard</button>
+      <button class="navlink" data-view="compose"><span>✍️</span> New post</button>
+      <button class="navlink" data-view="reels"><span>🎬</span> AI reels</button>
+      <button class="navlink" data-view="tools"><span>✂️</span> Video tools</button>
+      <button class="navlink" data-view="accounts"><span>🔗</span> Accounts</button>
+      <button class="navlink" data-view="feeds"><span>📰</span> Auto-share</button>
+      <button class="navlink" data-view="settings"><span>⚙️</span> Settings</button>
+    </nav>
+    <div class="side-foot">
+      <div class="muted small" id="userEmail"></div>
+      <button class="btn ghost small" id="logoutBtn">Log out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- Dashboard -->
+    <section class="view" id="view-dashboard">
+      <header class="view-head">
+        <h1>Dashboard</h1>
+        <button class="btn primary" data-go="compose">+ New post</button>
+      </header>
+      <div class="stats">
+        <div class="stat"><div class="stat-n" id="statAccounts">0</div><div class="stat-l">Connected accounts</div></div>
+        <div class="stat"><div class="stat-n" id="statQueued">0</div><div class="stat-l">Scheduled</div></div>
+        <div class="stat"><div class="stat-n" id="statSent">0</div><div class="stat-l">Posts sent</div></div>
+        <div class="stat"><div class="stat-n" id="statReels">0</div><div class="stat-l">Reels made</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h2>Up next</h2>
+          <div id="upNext" class="list"></div>
+        </div>
+        <div class="card">
+          <h2>Recent</h2>
+          <div id="recent" class="list"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="item-head" style="margin-bottom:12px">
+          <h2 style="margin:0">🔥 Trending now</h2>
+          <div class="row gap">
+            <select id="trendGeo" class="mini">
+              <option value="IN">India</option>
+              <option value="US">USA</option>
+              <option value="GB">UK</option>
+              <option value="PK">Pakistan</option>
+              <option value="AE">UAE</option>
+            </select>
+            <button class="btn small" id="trendRefresh">Refresh</button>
+          </div>
+        </div>
+        <div id="trendList" class="row wrap"><span class="muted small">Loading…</span></div>
+      </div>
+    </section>
+
+    <!-- Compose -->
+    <section class="view" id="view-compose" hidden>
+      <header class="view-head"><h1>New post</h1></header>
+      <div class="grid2 wide-right">
+        <div class="card">
+          <label>Write your post
+            <textarea id="cText" rows="7" placeholder="What do you want to say?"></textarea>
+          </label>
+          <div class="ai-row">
+            <input id="cTopic" placeholder="Topic for AI, e.g. 5 tips to grow on Instagram" />
+            <select id="cLang" class="mini"></select>
+            <button class="btn" id="aiWriteBtn" type="button">🪄 AI write</button>
+          </div>
+          <div class="row gap">
+            <label class="uploader">
+              <input type="file" id="cFiles" accept="image/*,video/mp4,video/webm" multiple hidden />
+              <span class="btn">📎 Add photo / video</span>
+            </label>
+            <span class="muted small" id="mediaCount"></span>
+          </div>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+
+        <div class="card">
+          <h2>Send to</h2>
+          <div id="accountPicker" class="checklist"></div>
+          <p class="muted small" id="noAccounts" hidden>No accounts yet. <button class="linkbtn" data-go="accounts">Connect one →</button></p>
+          <hr />
+          <label>Schedule
+            <input type="datetime-local" id="cWhen" />
+          </label>
+          <div class="row gap">
+            <button class="btn" id="scheduleBtn">Schedule post</button>
+            <button class="btn primary" id="nowBtn">Post now</button>
+          </div>
+          <p class="error" id="composeError"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reels -->
+    <section class="view" id="view-reels" hidden>
+      <header class="view-head"><h1>AI reels</h1></header>
+      <div class="grid2 wide-right">
+        <div class="card">
+          <label>Video idea
+            <textarea id="rIdea" rows="3" placeholder="e.g. Why the oldest tree on Earth is kept secret"></textarea>
+          </label>
+          <div class="row gap wrap">
+            <label class="inline">Language
+              <select id="rLang"></select>
+            </label>
+            <label class="inline">Lines
+              <select id="rLines">
+                <option>4</option><option selected>5</option><option>6</option><option>8</option>
+              </select>
+            </label>
+          </div>
+          <button class="btn primary" id="rGo">🎬 Make reel</button>
+          <p class="muted small">Script + voice + photos + subtitles + music-ready MP4, rendered on this server. Takes 2–5 minutes.</p>
+        </div>
+        <div class="card">
+          <h2>Progress</h2>
+          <pre id="rLog" class="log">Nothing yet.</pre>
+          <div id="rResult"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Recent reels</h2>
+        <div id="reelList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- Video tools -->
+    <section class="view" id="view-tools" hidden>
+      <header class="view-head"><h1>Video tools</h1></header>
+      <div class="grid2">
+        <div class="card">
+          <h2>✂️ Long video → shorts</h2>
+          <p class="muted small">Upload a long video. AI listens, finds the best moments and cuts them into up to 5 vertical shorts with subtitles.</p>
+          <label class="uploader">
+            <input type="file" id="tShortsFile" accept="video/*" hidden />
+            <span class="btn">📎 Choose video</span>
+          </label>
+          <span class="muted small" id="tShortsName"></span>
+          <div class="row gap wrap" style="margin-top:12px">
+            <label class="inline">Clips
+              <select id="tClips"><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+            </label>
+            <label class="inline">Length
+              <select id="tLen"><option value="20">20s</option><option value="35" selected>35s</option><option value="50">50s</option></select>
+            </label>
+          </div>
+          <button class="btn primary" id="tShortsGo" style="margin-top:12px">Make shorts</button>
+        </div>
+        <div class="card">
+          <h2>🌍 Video translator</h2>
+          <p class="muted small">Translate a video into another language with a new AI voice and translated subtitles.</p>
+          <label class="uploader">
+            <input type="file" id="tTrFile" accept="video/*" hidden />
+            <span class="btn">📎 Choose video</span>
+          </label>
+          <span class="muted small" id="tTrName"></span>
+          <label style="margin-top:12px">Translate to
+            <select id="tTrLang"></select>
+          </label>
+          <button class="btn primary" id="tTrGo">Translate video</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Progress</h2>
+        <pre id="tLog" class="log">Nothing yet.</pre>
+        <div id="tResult"></div>
+      </div>
+    </section>
+
+    <!-- Accounts -->
+    <section class="view" id="view-accounts" hidden>
+      <header class="view-head"><h1>Accounts</h1></header>
+      <div class="card">
+        <h2>Connected</h2>
+        <div id="accountList" class="list"></div>
+      </div>
+      <div class="card">
+        <h2>Add an account</h2>
+        <div class="row gap wrap">
+          <select id="newType">
+            <option value="telegram">Telegram channel</option>
+            <option value="facebook">Facebook Page</option>
+            <option value="instagram">Instagram (business)</option>
+            <option value="wordpress">WordPress blog</option>
+            <option value="bluesky">Bluesky</option>
+            <option value="x">X (Twitter) — manual share</option>
+          </select>
+        </div>
+        <div id="accountFields" class="fields"></div>
+        <button class="btn primary" id="addAccountBtn">Add account</button>
+        <p class="error" id="accountError"></p>
+        <div class="help" id="accountHelp"></div>
+      </div>
+    </section>
+
+    <!-- Feeds -->
+    <section class="view" id="view-feeds" hidden>
+      <header class="view-head"><h1>Auto-share from your blog</h1></header>
+      <div class="card">
+        <p class="muted">Paste your blog or RSS link. Every new article is posted automatically with its title, picture and link.</p>
+        <label>Blog / RSS URL
+          <input id="fUrl" placeholder="https://yourblog.com/feed" />
+        </label>
+        <label>Template (optional)
+          <input id="fTemplate" placeholder="{title} — read more {link}" />
+        </label>
+        <div class="row gap wrap"><span class="muted small">Post to:</span></div>
+        <div id="feedPicker" class="checklist row wrap"></div>
+        <button class="btn primary" id="addFeedBtn">Start auto-sharing</button>
+        <p class="error" id="feedError"></p>
+      </div>
+      <div class="card">
+        <h2>Your sources</h2>
+        <div id="feedList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="view" id="view-settings" hidden>
+      <header class="view-head"><h1>Settings</h1></header>
+      <div class="card">
+        <h2>AI writer</h2>
+        <label>Provider
+          <select id="sProvider">
+            <option value="pollinations">Free built-in (no key needed)</option>
+            <option value="gemini">Google Gemini key</option>
+            <option value="openai">OpenAI-compatible key</option>
+          </select>
+        </label>
+        <label>Gemini API key
+          <input id="sGemini" placeholder="Paste key, or leave empty" type="password" />
+        </label>
+        <label>OpenAI-compatible base URL
+          <input id="sBase" placeholder="https://api.openai.com/v1" />
+        </label>
+        <label>OpenAI-compatible key
+          <input id="sOpenai" placeholder="sk-…" type="password" />
+        </label>
+        <label>Pexels photo key (optional, better reel photos)
+          <input id="sPexels" placeholder="Free key from pexels.com/api" type="password" />
+        </label>
+      </div>
+      <div class="card">
+        <h2>Site</h2>
+        <label>Public site URL (needed for Instagram)
+          <input id="sPublic" placeholder="https://your-site.com" />
+        </label>
+        <label>Brand name shown on videos
+          <input id="sBrand" placeholder="Your page name" />
+        </label>
+        <button class="btn primary" id="saveSettings">Save</button>
+        <p class="ok" id="settingsOk"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
